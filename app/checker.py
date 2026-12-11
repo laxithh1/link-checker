@@ -1,0 +1,39 @@
+from urllib.parse import urlparse
+import ipaddress
+
+RISKY_TLDS = (".zip", ".xyz", ".top", ".click", ".mov")
+SUSPICIOUS_WORDS = ("login-verify", "account-update", "free-gift", "secure-login")
+BLOCKLIST = {"malware-example.com", "phishing-test.net"}
+MAX_LENGTH = 200
+
+
+def analyze_url(url: str) -> dict:
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Invalid URL")
+
+    host = parsed.hostname.lower()
+    reasons = []
+
+    if parsed.scheme == "http":
+        reasons.append("Not using HTTPS")
+
+    try:
+        ipaddress.ip_address(host)
+        reasons.append("Uses an IP address instead of a domain name")
+    except ValueError:
+        pass  # not an IP, which is good
+
+    if "@" in url:
+        reasons.append("Contains '@', which can hide the real destination")
+    if len(url) > MAX_LENGTH:
+        reasons.append("URL is unusually long")
+    if host.endswith(RISKY_TLDS):
+        reasons.append("Uses a risky domain ending")
+    if any(word in url.lower() for word in SUSPICIOUS_WORDS):
+        reasons.append("Contains phishing-style words")
+    if host in BLOCKLIST:
+        reasons.append("Domain is on the blocklist")
+
+    verdict = "safe" if not reasons else "suspicious"
+    return {"url": url, "verdict": verdict, "reasons": reasons}
