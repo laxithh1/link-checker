@@ -29,6 +29,7 @@ def test_invalid_url_raises_error():
     with pytest.raises(ValueError):
         analyze_url("not-a-link")
 
+
 # --- punycode and subdomain rules ---
 def test_punycode_domain_is_suspicious():
     result = analyze_url("https://xn--pypal-4ve.com")
@@ -42,3 +43,27 @@ def test_too_many_subdomains_is_suspicious():
 
 def test_normal_subdomain_is_fine():
     assert analyze_url("https://docs.python.org")["verdict"] == "safe"
+
+
+# --- POST /check endpoint ---
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_check_endpoint_returns_verdict():
+    response = client.post("/check", json={"url": "https://www.google.com"})
+    assert response.status_code == 200
+    assert response.json()["verdict"] == "safe"
+
+
+def test_check_endpoint_reports_reasons():
+    response = client.post("/check", json={"url": "http://example.com"})
+    assert response.json()["verdict"] == "suspicious"
+    assert "Not using HTTPS" in response.json()["reasons"]
+
+
+def test_check_endpoint_rejects_invalid_url():
+    response = client.post("/check", json={"url": "not-a-link"})
+    assert response.status_code == 400
