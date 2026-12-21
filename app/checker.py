@@ -5,6 +5,7 @@ RISKY_TLDS = (".zip", ".xyz", ".top", ".click", ".mov")
 SUSPICIOUS_WORDS = ("login-verify", "account-update", "free-gift", "secure-login")
 BLOCKLIST = {"malware-example.com", "phishing-test.net"}
 MAX_LENGTH = 200
+MAX_DOTS = 4
 
 
 def analyze_url(url: str) -> dict:
@@ -34,6 +35,10 @@ def analyze_url(url: str) -> dict:
         reasons.append("Contains phishing-style words")
     if host in BLOCKLIST:
         reasons.append("Domain is on the blocklist")
+    if "xn--" in host:
+        reasons.append("Uses look-alike letters (punycode)")
+    if host.count(".") > MAX_DOTS:
+        reasons.append("Has too many subdomains")
 
     verdict = "safe" if not reasons else "suspicious"
     return {"url": url, "verdict": verdict, "reasons": reasons}
