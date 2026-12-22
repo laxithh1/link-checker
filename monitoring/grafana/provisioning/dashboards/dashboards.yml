@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: link-checker
+    folder: ""
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
