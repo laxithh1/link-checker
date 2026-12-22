@@ -1,0 +1,22 @@
+groups:
+  - name: link-checker
+    rules:
+      # Fires when more than 20% of requests in the last minute were errors (4xx or 5xx)
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"4..|5.."}[1m]))
+            / sum(rate(http_requests_total[1m])) > 0.2
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20% of link-checker requests are failing"
+
+      # Fires when Prometheus cannot reach the app at all
+      - alert: AppDown
+        expr: up{job="link-checker"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "link-checker is not responding to Prometheus"

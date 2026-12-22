@@ -67,3 +67,17 @@ def test_check_endpoint_reports_reasons():
 def test_check_endpoint_rejects_invalid_url():
     response = client.post("/check", json={"url": "not-a-link"})
     assert response.status_code == 400
+
+
+def test_rules_endpoint_lists_rules():
+    response = client.get("/rules")
+    assert response.status_code == 200
+    assert "Not using HTTPS" in response.json()["rules"]
+
+
+def test_metrics_endpoint_counts_checks():
+    client.post("/check", json={"url": "https://www.google.com"})
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "link_checks_total" in response.text
+    assert "http_requests_total" in response.text
