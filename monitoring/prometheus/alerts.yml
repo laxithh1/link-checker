@@ -9,6 +9,7 @@ groups:
         for: 30s
         labels:
           severity: warning
+          owner: Laith Aldarawsheh
         annotations:
           summary: "More than 20% of link-checker requests are failing"
 
@@ -18,5 +19,6 @@ groups:
         for: 15s
         labels:
           severity: critical
+          owner: Laith Aldarawsheh
         annotations:
           summary: "link-checker is not responding to Prometheus"
