@@ -1,3 +1,6 @@
+# Fixed project name: Alloy uses it to find the app container
+name: link-checker
+
 services:
   # The link-checker API
   app:
@@ -30,3 +33,25 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
+      - loki
+
+  # Stores the logs and answers log searches from Grafana
+  loki:
+    image: grafana/loki:3.5.5
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+
+  # Reads the app's logs from Docker and sends them to Loki
+  alloy:
+    image: grafana/alloy:v1.9.1
+    command: run --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # needed to read container logs
+    depends_on:
+      - loki
+
+volumes:
+  loki-data:

@@ -1,0 +1,38 @@
+# Loki stores the logs. This is a small single-container setup for a laptop.
+auth_enabled: false          # no login between Alloy/Grafana and Loki (local use only)
+
+server:
+  http_listen_port: 3100
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  replication_factor: 1      # one copy of the data, because there is only one Loki
+  ring:
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:              # keep the logs on disk instead of cloud storage
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+
+schema_config:
+  configs:
+    - from: "2024-01-01"
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  retention_period: 168h     # keep logs for 7 days
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true    # without this, retention_period is ignored
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false
