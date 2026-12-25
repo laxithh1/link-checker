@@ -1,0 +1,39 @@
+// Alloy reads the app container's logs from Docker and sends them to Loki.
+
+// 1. Find the "app" service of this compose project (not other containers on the PC)
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=link-checker", "com.docker.compose.service=app"]
+  }
+}
+
+// 2. Read its log lines
+loki.source.docker "app" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.docker.containers.targets
+  labels     = { app = "link-checker", owner = "laith-aldarawsheh" }
+  forward_to = [loki.process.json_logs.receiver]
+}
+
+// 3. Take "level" out of the JSON and make it a label, so logs can be filtered by level
+loki.process "json_logs" {
+  stage.json {
+    expressions = { level = "level" }
+  }
+
+  stage.labels {
+    values = { level = "" }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+// 4. Send the lines to Loki
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
