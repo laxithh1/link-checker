@@ -149,6 +149,6 @@ python -m pytest -v
 
 ## Team
 
-- **laxithh1**: project owner, opens issues and merges pull requests
-- **tamer-web**: API endpoint and README
-- **Hamza-Albaghdadi**: safety rules
+- **laxithh1** (Laith): project owner, project setup, first link rules, issues and merging
+- **tamer-web** (Tamer): /check endpoint, Docker, CI pipeline, monitoring, logging and README
+- **Hamza-Albaghdadi** (Hamza): punycode and subdomain rules, pull request reviews
